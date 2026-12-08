@@ -11,7 +11,12 @@
     "group": {
       "admin": "Administration",
       "teacher": "Teaching",
-      "student": "My studies"
+      "student": "My studies",
+      "overview": "Overview",
+      "people": "People",
+      "setup": "Academic setup",
+      "classes": "Classes & grades",
+      "insights": "Reports & logs"
     },
     "dashboard": "Dashboard",
     "users": "Users",
@@ -70,7 +75,8 @@
       "title": "Secure by design",
       "text": "Every action is permission-checked and audited."
     },
-    "audience": "Students · Teachers · Administrators"
+    "audience": "Students · Teachers · Administrators",
+    "forgot": "Forgot password?"
   },
   "page": {
     "adminDashboard": {
@@ -255,12 +261,26 @@
     },
     "workflow": {
       "eyebrow": "How it works",
+      "hidden": "Not visible to students",
+      "visible": "Visible to students",
       "title": "Grades are reviewed before students see them",
       "subtitle": "Every step is recorded, and scores are locked while they are under review.",
-      "step1": { "title": "Draft", "text": "The teacher enters and saves scores." },
-      "step2": { "title": "Submitted", "text": "Scores are locked and sent for review." },
-      "step3": { "title": "Approved", "text": "A reviewer approves, or sends them back with a note." },
-      "step4": { "title": "Published", "text": "Students see their grade and updated GPA." }
+      "step1": {
+        "title": "Draft",
+        "text": "The teacher enters and saves scores."
+      },
+      "step2": {
+        "title": "Submitted",
+        "text": "Scores are locked and sent for review."
+      },
+      "step3": {
+        "title": "Approved",
+        "text": "A reviewer approves, or sends them back with a note."
+      },
+      "step4": {
+        "title": "Published",
+        "text": "Students see their grade and updated GPA."
+      }
     },
     "security": {
       "eyebrow": "Security",
@@ -341,5 +361,27 @@
       "backToTop": "Back to top",
       "rights": "All rights reserved."
     }
+  },
+  "forgot": {
+    "title": "Forgot your password?",
+    "subtitle": "Enter your email, student ID or employee ID. We'll email you a link to choose a new password.",
+    "submit": "Send reset link",
+    "sending": "Sending…",
+    "sentTitle": "Check your email",
+    "sentText": "If that account exists, we've sent a reset link to its email address. The link works for 30 minutes.",
+    "backToLogin": "Back to log in"
+  },
+  "reset": {
+    "title": "Choose a new password",
+    "subtitle": "After saving, you'll be signed out on every device and can log in with the new password.",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "rules": "At least 8 characters, with a letter and a number.",
+    "submit": "Save new password",
+    "saving": "Saving…",
+    "doneTitle": "Password changed",
+    "doneText": "Your password has been changed. You can now log in.",
+    "missingToken": "This page needs the link from the reset email.",
+    "requestNew": "Request a new link"
   }
 }

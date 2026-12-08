@@ -705,3 +705,39 @@ The button is disabled until a reason is typed. A teacher calling the API direct
 6. Existing accounts (`T0001`, `S2026001`…) keep their IDs; only new accounts use the generator.
 
 **Files:** `lib/login-id.ts` (the format and "next number" rule), `lib/services/users.ts` → `createUser()` and `generateLoginId()`, `app/admin/users/new/view.tsx`.
+
+## Test R — Forgot password
+
+Before you start: run `bun run db:migrate` once (it adds the `password_resets` table). Without `SMTP_HOST` in `.env`, no email is sent: the link is printed in the terminal where `bun run dev` runs, in a block that starts with `[mail]`.
+
+1. Open `/login` and click **Forgot password?** under the password field.
+2. Enter a demo ID such as `S2026005` and click **Send reset link**.
+   **Expected:** "Check your email". The terminal shows the email with a link like `http://localhost:3000/reset-password?token=…`.
+3. Enter an ID that doesn't exist. **Expected:** exactly the same message. The page never says whether an account exists.
+4. Open the link from the terminal. Type two different passwords. **Expected:** "Passwords do not match." Then type the same password twice (8+ characters, a letter and a number) and save.
+   **Expected:** "Password changed". You can log in with the new password, and any browser that was logged in as that user is signed out.
+5. Open the same link again and save. **Expected:** "This reset link is invalid or has expired." A link works once, for 30 minutes, and asking for a new link cancels the older one.
+6. Ask for a link 4 times in a row for the same ID. **Expected:** the 4th answers "Too many requests".
+7. As admin, open that user. **Expected:** **Account changes** shows `user.password_reset_requested` and `user.password_reset`.
+
+**Files:** `lib/services/password-reset.ts`, `lib/mail.ts`, `app/forgot-password/`, `app/reset-password/`, `app/api/auth/forgot-password/route.ts`, `app/api/auth/reset-password/route.ts`, `db/schema.ts` → `passwordResets`.
+
+## Test S — Departments, programs and moving people
+
+1. As admin, open **Departments & programs**. **Expected:** an **In use** column, e.g. `2 programs · 1 teacher · 3 courses`, or "Not used".
+2. Try to delete a department that is in use. **Expected:** a message listing what still uses it.
+3. Open **Users**, open one of its teachers and click **Edit profile**. Choose another department (or "— None —") and save.
+   **Expected:** the teacher profile shows the new department, and **Account changes** shows `teacher.updated`. On the organization page the count went down by one.
+4. Do the same for a student: **Edit profile** can change the program, admission year, student status (active, suspended, graduated, withdrawn), gender, date of birth and phone.
+5. Once a department or program shows "Not used", deleting it works.
+
+**Files:** `lib/services/users.ts` → `updateUserProfile()`, `lib/validation/users.ts` → `updateProfileSchema`, `app/admin/users/[id]/view.tsx` → `ProfileForm`, `lib/services/academics.ts` → `getDepartments()` / `getPrograms()` (the counts), `app/admin/organization/view.tsx`.
+
+## Test T — Cookies are httpOnly
+
+1. Log in, open DevTools → Console and run `document.cookie`.
+   **Expected:** none of this app's cookies appear (you may still see cookies from other apps running on `localhost`).
+2. DevTools → Application → Cookies → `http://localhost:3000`. **Expected:** `sid`, `locale` and (after you toggle the sidebar) `sidebar_state`, all with **HttpOnly** ticked and SameSite `Lax`.
+3. Switch the language and collapse the sidebar, then reload. **Expected:** both choices are kept. They are saved by `POST /api/preferences` (visible in the Network tab), not by JavaScript.
+
+**Files:** `lib/cookies.ts` (names and flags), `app/api/preferences/route.ts`, `components/i18n-provider.tsx`, `components/persistent-sidebar.tsx`, `components/portal-layout.tsx`.

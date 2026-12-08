@@ -1,12 +1,15 @@
 import { TriangleAlertIcon } from "lucide-react";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { SidebarInset } from "@/components/ui/sidebar";
+import { SIDEBAR_COOKIE } from "@/lib/cookies";
 import { requireUser } from "@/lib/auth/authz";
 import { getT } from "@/lib/i18n/server";
 import { me } from "@/lib/services/auth";
 import { AppSidebar, type Portal } from "./app-sidebar";
+import { PersistentSidebarProvider } from "./persistent-sidebar";
 import { PortalHeader } from "./portal-header";
 
 /**
@@ -17,9 +20,10 @@ export async function PortalLayout({ portal, children }: { portal: Portal; child
   const user = await requireUser();
   const profile = me(user);
   const t = await getT();
+  const sidebarOpen = (await cookies()).get(SIDEBAR_COOKIE)?.value !== "false";
 
   return (
-    <SidebarProvider>
+    <PersistentSidebarProvider defaultOpen={sidebarOpen}>
       <AppSidebar me={profile} portal={portal} />
       <SidebarInset className="min-w-0 bg-background">
         <PortalHeader me={profile} />
@@ -40,6 +44,6 @@ export async function PortalLayout({ portal, children }: { portal: Portal; child
           {children}
         </div>
       </SidebarInset>
-    </SidebarProvider>
+    </PersistentSidebarProvider>
   );
 }

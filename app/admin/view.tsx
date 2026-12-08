@@ -30,12 +30,12 @@ export function AdminDashboardView() {
             <StatCard
               icon={ClipboardCheckIcon}
               tone="amber"
-              label="Grades awaiting review"
+              label="Grades Pending"
               value={stats.pendingGrades}
               href="/admin/grades"
               hint={stats.pendingGrades ? "Needs action" : "All clear"}
             />
-            <StatCard icon={CalendarCheckIcon} tone="rose" label="Attendance taken today" value={stats.attendanceToday} hint="class sessions" />
+            <StatCard icon={CalendarCheckIcon} tone="rose" label="Attendance today" value={stats.attendanceToday} hint="class sessions" />
           </div>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-3">

@@ -1,5 +1,6 @@
 import "server-only";
 import { and, asc, desc, eq, exists, inArray, like, or, sql } from "drizzle-orm";
+import type { AnyMySqlColumn, MySqlTable } from "drizzle-orm/mysql-core";
 import type * as z from "zod";
 import { db, escapeLike, isDuplicateKeyError } from "@/db";
 import { auditLogs, departments, loginHistory, programs, roles, students, teachers, userRoles, users } from "@/db/schema";
@@ -11,9 +12,9 @@ import { generateTempPassword, hashPassword } from "@/lib/auth/password";
 import { revokeUserSessions } from "@/lib/auth/session";
 import { schoolToday } from "@/lib/format";
 import { ID_PREFIX, nextLoginId, type AutoIdRole } from "@/lib/login-id";
-import type { createUserSchema, updateUserSchema, userListQuery } from "@/lib/validation/users";
+import type { createUserSchema, updateProfileSchema, updateUserSchema, userListQuery } from "@/lib/validation/users";
 
-const PAGE_SIZE = 25;
+const PAGE_SIZE = 15;
 
 export async function listUsers(user: CurrentUser, query: z.infer<typeof userListQuery>) {
   await authorize(user, "user:read", { global: true });
@@ -29,28 +30,31 @@ export async function listUsers(user: CurrentUser, query: z.infer<typeof userLis
         .where(and(eq(userRoles.userId, users.id), eq(roles.code, code))),
     );
 
-  const rows = await db
-    .select({
-      id: users.id,
-      fullName: users.fullName,
-      email: users.email,
-      username: users.username,
-      status: users.status,
-      lockedUntil: users.lockedUntil,
-      lastLoginAt: users.lastLoginAt,
-    })
-    .from(users)
-    .where(
-      and(
-        q ? or(like(users.fullName, pattern), like(users.email, pattern), like(users.username, pattern)) : undefined,
-        role ? hasRole(role) : undefined,
-      ),
-    )
-    .orderBy(asc(users.fullName))
-    .limit(PAGE_SIZE + 1)
-    .offset((page - 1) * PAGE_SIZE);
+  const filter = and(
+    q ? or(like(users.fullName, pattern), like(users.email, pattern), like(users.username, pattern)) : undefined,
+    role ? hasRole(role) : undefined,
+  );
 
-  const items = rows.slice(0, PAGE_SIZE);
+  // One page of users plus the total number of matches (for "Showing 1–15 of 42" and the page numbers).
+  const [items, [{ total }]] = await Promise.all([
+    db
+      .select({
+        id: users.id,
+        fullName: users.fullName,
+        email: users.email,
+        username: users.username,
+        status: users.status,
+        lockedUntil: users.lockedUntil,
+        lastLoginAt: users.lastLoginAt,
+      })
+      .from(users)
+      .where(filter)
+      .orderBy(asc(users.fullName))
+      .limit(PAGE_SIZE)
+      .offset((page - 1) * PAGE_SIZE),
+    db.select({ total: sql<number>`count(*)`.mapWith(Number) }).from(users).where(filter),
+  ]);
+
   const roleRows = items.length
     ? await db
         .select({ userId: userRoles.userId, code: roles.code })
@@ -63,7 +67,9 @@ export async function listUsers(user: CurrentUser, query: z.infer<typeof userLis
 
   return {
     page,
-    hasNext: rows.length > PAGE_SIZE,
+    pageSize: PAGE_SIZE,
+    total,
+    pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)),
     items: items.map((u) => ({
       ...u,
       locked: !!u.lockedUntil && u.lockedUntil > now,
@@ -94,7 +100,13 @@ export async function getUser(user: CurrentUser, id: number) {
   const [roleRows, [teacher], [student], logins, history] = await Promise.all([
     db.select({ code: roles.code }).from(userRoles).innerJoin(roles, eq(roles.id, userRoles.roleId)).where(eq(userRoles.userId, id)),
     db
-      .select({ employeeId: teachers.employeeId, title: teachers.title, phone: teachers.phone, department: departments.name })
+      .select({
+        employeeId: teachers.employeeId,
+        title: teachers.title,
+        phone: teachers.phone,
+        departmentId: teachers.departmentId,
+        department: departments.name,
+      })
       .from(teachers)
       .leftJoin(departments, eq(departments.id, teachers.departmentId))
       .where(eq(teachers.userId, id)),
@@ -106,6 +118,7 @@ export async function getUser(user: CurrentUser, id: number) {
         dateOfBirth: students.dateOfBirth,
         gender: students.gender,
         phone: students.phone,
+        programId: students.programId,
         program: programs.name,
       })
       .from(students)
@@ -219,6 +232,11 @@ async function insertUser(actor: CurrentUser, data: z.infer<typeof createUserSch
   return { id: userId, username };
 }
 
+async function recordExists(table: MySqlTable, column: AnyMySqlColumn, id: number) {
+  const rows = await db.select({ id: column }).from(table).where(eq(column, id)).limit(1);
+  return rows.length > 0;
+}
+
 async function loadUser(id: number) {
   const [row] = await db.select().from(users).where(eq(users.id, id));
   if (!row) throw notFound("User not found.");
@@ -236,6 +254,61 @@ export async function updateUser(actor: CurrentUser, id: number, data: z.infer<t
     entityId: id,
     before: { fullName: row.fullName, email: row.email },
     after: data,
+  });
+}
+
+/**
+ * Edits the teacher or student details of an account, e.g. moving a teacher to
+ * another department. This is also how a department or program is freed up
+ * so it can be deleted.
+ */
+export async function updateUserProfile(actor: CurrentUser, id: number, data: z.infer<typeof updateProfileSchema>) {
+  await authorize(actor, "user:update", { global: true });
+  await loadUser(id);
+
+  if (data.kind === "teacher") {
+    const [before] = await db.select().from(teachers).where(eq(teachers.userId, id));
+    if (!before) throw notFound("This user has no teacher profile.");
+    if (data.departmentId && !(await recordExists(departments, departments.id, data.departmentId))) throw notFound("Department not found.");
+    const after = { departmentId: data.departmentId ?? null, title: data.title ?? null, phone: data.phone ?? null };
+    await db.update(teachers).set(after).where(eq(teachers.id, before.id));
+    await audit({
+      actorUserId: actor.id,
+      action: "teacher.updated",
+      entityType: "user",
+      entityId: id,
+      before: { departmentId: before.departmentId, title: before.title, phone: before.phone },
+      after,
+    });
+    return;
+  }
+
+  const [before] = await db.select().from(students).where(eq(students.userId, id));
+  if (!before) throw notFound("This user has no student profile.");
+  if (data.programId && !(await recordExists(programs, programs.id, data.programId))) throw notFound("Program not found.");
+  const after = {
+    programId: data.programId ?? null,
+    admissionYear: data.admissionYear,
+    status: data.status,
+    gender: data.gender ?? null,
+    dateOfBirth: data.dateOfBirth ?? null,
+    phone: data.phone ?? null,
+  };
+  await db.update(students).set(after).where(eq(students.id, before.id));
+  await audit({
+    actorUserId: actor.id,
+    action: "student.updated",
+    entityType: "user",
+    entityId: id,
+    before: {
+      programId: before.programId,
+      admissionYear: before.admissionYear,
+      status: before.status,
+      gender: before.gender,
+      dateOfBirth: before.dateOfBirth,
+      phone: before.phone,
+    },
+    after,
   });
 }
 

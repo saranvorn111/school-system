@@ -1,10 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { SESSION_COOKIE } from "@/lib/cookies";
 
 // Optimistic check only: "is there a session cookie at all?".
 // Real session validation and permission checks happen in every API route
 // (lib/api/handler.ts → lib/services/*) — never rely on this alone.
 // "/" is the public landing page; everything else needs a session.
-const PUBLIC_PAGES = ["/login"];
+const PUBLIC_PAGES = ["/login", "/forgot-password", "/reset-password"];
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -12,7 +13,7 @@ export function proxy(request: NextRequest) {
   // API routes answer 401 JSON themselves; redirecting them to an HTML page would break clients.
   if (pathname.startsWith("/api/")) return NextResponse.next();
 
-  const hasSession = request.cookies.has("sid");
+  const hasSession = request.cookies.has(SESSION_COOKIE);
   const isPublic = pathname === "/" || PUBLIC_PAGES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   if (!hasSession && !isPublic) {
     const url = new URL("/login", request.url);

@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { defaultLocale, isLocale, LOCALE_COOKIE, translate, type Locale, type TranslationKey } from "./dictionaries";
+import { LOCALE_COOKIE } from "@/lib/cookies";
+import { defaultLocale, isLocale, translate, type Locale, type TranslationKey } from "./dictionaries";
 
 /** The language chosen in the navbar, remembered in a cookie. */
 export async function getLocale(): Promise<Locale> {

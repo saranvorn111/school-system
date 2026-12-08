@@ -26,3 +26,18 @@ export const changePasswordSchema = z
     path: ["newPassword"],
     message: "Choose a password different from the current one.",
   });
+
+export const forgotPasswordSchema = z.object({
+  identifier: z.string().trim().min(1, "Enter your email, student ID or employee ID.").max(191),
+});
+
+export const resetPasswordSchema = z
+  .object({
+    token: z.string().min(20, "This reset link is not valid.").max(100),
+    newPassword: passwordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine((d) => d.newPassword === d.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match.",
+  });

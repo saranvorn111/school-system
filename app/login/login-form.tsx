@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircleIcon } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -13,8 +14,12 @@ import { api, ApiClientError } from "@/lib/api/client";
 import { loginSchema, type LoginInput } from "@/lib/validation/auth";
 import { useT } from "@/components/i18n-provider";
 
-/** Only follow `?next=` inside this app (blocks open redirects like `?next=//evil.com`). */
-const safeNext = (next?: string) => (next && next.startsWith("/") && !next.startsWith("//") ? next : undefined);
+/**
+ * Only follow `?next=` inside this app. Blocks open redirects like `?next=//evil.com`
+ * and `?next=/\evil.com` (browsers treat a backslash like a slash).
+ */
+const safeNext = (next?: string) =>
+  next && next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : undefined;
 
 export function LoginForm({ next }: { next?: string }) {
   const router = useRouter();
@@ -38,6 +43,9 @@ export function LoginForm({ next }: { next?: string }) {
       <FieldGroup>
         <TextField form={form} name="identifier" label={t("login.identifier")} autoComplete="username" autoFocus />
         <TextField form={form} name="password" label={t("login.password")} type="password" autoComplete="current-password" />
+        <Link href="/forgot-password" className="-mt-4 self-end text-sm font-medium text-primary hover:underline">
+          {t("login.forgot")}
+        </Link>
         {error && (
           <Alert variant="destructive">
             <AlertCircleIcon />

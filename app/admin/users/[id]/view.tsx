@@ -1,12 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { KeyRoundIcon } from "lucide-react";
+import { KeyRoundIcon, PencilIcon } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type * as z from "zod";
 import { ConfirmButton } from "@/components/confirm-button";
-import { TextField } from "@/components/form-fields";
+import { DialogActions, FormDialog } from "@/components/form-dialog";
+import { SelectField, TextField } from "@/components/form-fields";
 import { EmptyState, PageHeader, QueryView, Section } from "@/components/page";
 import { ToneBadge, UserStatusBadge } from "@/components/status-badges";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -16,9 +17,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useApiMutation, useApiQuery } from "@/hooks/use-api";
 import type { ApiData } from "@/lib/api/client";
 import { ROLES, type RoleCode } from "@/lib/auth/permissions";
+import { studentStatuses } from "@/lib/constants";
 import { formatDate, formatDateTime } from "@/lib/format";
+import type { getDepartments, getPrograms } from "@/lib/services/academics";
 import type { getUser } from "@/lib/services/users";
-import { updateUserSchema } from "@/lib/validation/users";
+import { updateProfileSchema, updateUserSchema, type UpdateProfileInput } from "@/lib/validation/users";
 
 type User = ApiData<typeof getUser>;
 
@@ -99,7 +102,21 @@ export function UserDetailView({ id }: { id: number }) {
                 </Section>
 
                 {profile.length > 0 && (
-                  <Section title={user.teacher ? "Teacher profile" : "Student profile"}>
+                  <Section
+                    title={user.teacher ? "Teacher profile" : "Student profile"}
+                    actions={
+                      <FormDialog
+                        label="Edit profile"
+                        size="sm"
+                        variant="outline"
+                        icon={<PencilIcon />}
+                        title={user.teacher ? "Edit teacher profile" : "Edit student profile"}
+                        description={user.teacher ? "Department, title and phone." : "Program, status and personal details."}
+                      >
+                        {(close) => <ProfileForm user={user} onDone={close} />}
+                      </FormDialog>
+                    }
+                  >
                     <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
                       {profile.map(([label, value]) => (
                         <div key={label}>
@@ -216,6 +233,77 @@ function EditUserForm({ id, fullName, email }: { id: number; fullName: string; e
         <Button type="submit" variant="outline" className="w-fit" disabled={mutation.isPending || !form.formState.isDirty}>
           Save
         </Button>
+      </FieldGroup>
+    </form>
+  );
+}
+
+const GENDER_OPTIONS = [
+  { value: "male", label: "Male" },
+  { value: "female", label: "Female" },
+  { value: "other", label: "Other" },
+];
+const STUDENT_STATUS_OPTIONS = studentStatuses.map((s) => ({ value: s, label: s.charAt(0).toUpperCase() + s.slice(1) }));
+
+/** Teacher or student details. Moving people here is what frees a department or program for deletion. */
+function ProfileForm({ user, onDone }: { user: User; onDone: () => void }) {
+  const departments = useApiQuery<ApiData<typeof getDepartments>>("/api/departments");
+  const programs = useApiQuery<ApiData<typeof getPrograms>>("/api/programs");
+  const form = useForm<UpdateProfileInput>({
+    resolver: zodResolver(updateProfileSchema),
+    defaultValues: user.teacher
+      ? { kind: "teacher", departmentId: user.teacher.departmentId ?? "", title: user.teacher.title ?? "", phone: user.teacher.phone ?? "" }
+      : {
+          kind: "student",
+          programId: user.student?.programId ?? "",
+          admissionYear: user.student?.admissionYear ?? "",
+          status: user.student?.status ?? "active",
+          gender: user.student?.gender ?? "",
+          dateOfBirth: user.student?.dateOfBirth ?? "",
+          phone: user.student?.phone ?? "",
+        },
+  });
+  const mutation = useApiMutation<UpdateProfileInput>(`/api/users/${user.id}/profile`, {
+    method: "PATCH",
+    form,
+    success: "Profile saved.",
+    onSuccess: onDone,
+  });
+
+  return (
+    <form onSubmit={form.handleSubmit((v) => mutation.mutate(v))} noValidate>
+      <FieldGroup>
+        {user.teacher ? (
+          <>
+            <SelectField
+              form={form}
+              name="departmentId"
+              label="Department"
+              noneLabel="— None —"
+              options={(departments.data ?? []).map((d) => ({ value: d.id, label: `${d.code} — ${d.name}` }))}
+            />
+            <TextField form={form} name="title" label="Title" placeholder="Lecturer" />
+            <TextField form={form} name="phone" label="Phone" type="tel" />
+          </>
+        ) : (
+          <>
+            <SelectField
+              form={form}
+              name="programId"
+              label="Program"
+              noneLabel="— None —"
+              options={(programs.data ?? []).map((p) => ({ value: p.id, label: `${p.code} — ${p.name}` }))}
+            />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <TextField form={form} name="admissionYear" label="Admission year" type="number" />
+              <SelectField form={form} name="status" label="Student status" options={STUDENT_STATUS_OPTIONS} />
+              <SelectField form={form} name="gender" label="Gender" noneLabel="—" options={GENDER_OPTIONS} />
+              <TextField form={form} name="dateOfBirth" label="Date of birth" type="date" />
+            </div>
+            <TextField form={form} name="phone" label="Phone" type="tel" />
+          </>
+        )}
+        <DialogActions onCancel={onDone} pending={mutation.isPending} submitLabel="Save profile" />
       </FieldGroup>
     </form>
   );

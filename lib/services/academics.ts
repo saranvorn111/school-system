@@ -1,6 +1,6 @@
 import "server-only";
 import { asc, desc, eq, sql, type SQL } from "drizzle-orm";
-import type { MySqlTable } from "drizzle-orm/mysql-core";
+import type { AnyMySqlColumn, MySqlTable } from "drizzle-orm/mysql-core";
 import type * as z from "zod";
 import { db, isDuplicateKeyError } from "@/db";
 import { academicYears, courses, departments, programs, sections, students, teachers, terms } from "@/db/schema";
@@ -34,9 +34,33 @@ async function createRecord(
 
 // ── Departments & programs ─────────────────────────────────────
 
+/**
+ * How many rows of `table` point at each id in `column`, e.g. teachers per
+ * department. One grouped query per count, merged in JS (simpler and safer
+ * than correlated subqueries).
+ */
+async function countBy(table: MySqlTable, column: AnyMySqlColumn) {
+  const rows = await db
+    .select({ key: column, n: sql<number>`count(*)`.mapWith(Number) })
+    .from(table)
+    .groupBy(column);
+  return new Map(rows.map((r) => [r.key as number, r.n]));
+}
+
 export async function getDepartments(user: CurrentUser) {
   await authorize(user, "organization:manage", { global: true });
-  return listDepartments();
+  const [rows, programCounts, teacherCounts, courseCounts] = await Promise.all([
+    listDepartments(),
+    countBy(programs, programs.departmentId),
+    countBy(teachers, teachers.departmentId),
+    countBy(courses, courses.departmentId),
+  ]);
+  return rows.map((d) => ({
+    ...d,
+    programCount: programCounts.get(d.id) ?? 0,
+    teacherCount: teacherCounts.get(d.id) ?? 0,
+    courseCount: courseCounts.get(d.id) ?? 0,
+  }));
 }
 
 export function createDepartment(user: CurrentUser, data: z.infer<typeof departmentSchema>) {
@@ -47,7 +71,8 @@ export function createDepartment(user: CurrentUser, data: z.infer<typeof departm
 
 export async function getPrograms(user: CurrentUser) {
   await authorize(user, "organization:manage", { global: true });
-  return listPrograms();
+  const [rows, studentCounts] = await Promise.all([listPrograms(), countBy(students, students.programId)]);
+  return rows.map((p) => ({ ...p, studentCount: studentCounts.get(p.id) ?? 0 }));
 }
 
 export function createProgram(user: CurrentUser, data: z.infer<typeof programSchema>) {

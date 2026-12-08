@@ -97,6 +97,22 @@ export const loginHistory = mysqlTable(
   (t) => [index("login_history_user_idx").on(t.userId)],
 );
 
+export const passwordResets = mysqlTable(
+  "password_resets",
+  {
+    // SHA-256 of the token in the emailed link, like sessions: the link itself is never stored.
+    id: varchar("id", { length: 64 }).primaryKey(),
+    userId: int("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    ip: varchar("ip", { length: 64 }),
+    createdAt: createdAt(),
+    expiresAt: datetime("expires_at", { mode: "date" }).notNull(),
+    usedAt: datetime("used_at", { mode: "date" }),
+  },
+  (t) => [index("password_resets_user_idx").on(t.userId)],
+);
+
 // ─────────────────────────────────────────────────────────────
 // Authorization: roles, permissions, scopes
 // ─────────────────────────────────────────────────────────────

@@ -14,6 +14,7 @@ import { useApiQuery } from "@/hooks/use-api";
 import { qs, type ApiData } from "@/lib/api/client";
 import { ROLES, type RoleCode } from "@/lib/auth/permissions";
 import { formatDateTime } from "@/lib/format";
+import { Pagination } from "@/components/pagination";
 import type { listUsers } from "@/lib/services/users";
 
 type UserList = ApiData<typeof listUsers>;
@@ -121,16 +122,13 @@ export function UsersView() {
                     ))}
                   </TableBody>
                 </Table>
-                {(page > 1 || data.hasNext) && (
-                  <div className="flex justify-between px-4 pt-4">
-                    <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setParams({ page: page - 1 })}>
-                      Previous
-                    </Button>
-                    <Button variant="outline" size="sm" disabled={!data.hasNext} onClick={() => setParams({ page: page + 1 })}>
-                      Next
-                    </Button>
-                  </div>
-                )}
+                <Pagination
+                  page={data.page}
+                  pageCount={data.pageCount}
+                  pageSize={data.pageSize}
+                  total={data.total}
+                  onPageChange={(p) => setParams({ page: p > 1 ? p : undefined })}
+                />
               </>
             )
           }

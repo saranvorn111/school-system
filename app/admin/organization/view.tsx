@@ -49,6 +49,7 @@ export function OrganizationView() {
                     <TableRow>
                       <TableHead className="pl-4">Code</TableHead>
                       <TableHead>Name</TableHead>
+                      <TableHead>In use</TableHead>
                       <TableHead className="pr-4" />
                     </TableRow>
                   </TableHeader>
@@ -61,6 +62,9 @@ export function OrganizationView() {
                           </ToneBadge>
                         </TableCell>
                         <TableCell className="font-medium">{d.name}</TableCell>
+                        <TableCell>
+                          <UsageCounts counts={[[d.programCount, "program"], [d.teacherCount, "teacher"], [d.courseCount, "course"]]} />
+                        </TableCell>
                         <TableCell className="pr-4">
                           <RowActions name={d.name} editTitle="Edit department" deletePath={`/api/departments/${d.id}`}>
                             {(close) => <DepartmentForm initial={d} onDone={close} />}
@@ -102,6 +106,7 @@ export function OrganizationView() {
                       <TableHead className="pl-4">Code</TableHead>
                       <TableHead>Name</TableHead>
                       <TableHead>Department</TableHead>
+                      <TableHead>In use</TableHead>
                       <TableHead className="pr-4" />
                     </TableRow>
                   </TableHeader>
@@ -118,6 +123,9 @@ export function OrganizationView() {
                           <p className="text-xs capitalize text-muted-foreground">{p.degreeLevel}</p>
                         </TableCell>
                         <TableCell className="text-muted-foreground">{p.departmentName}</TableCell>
+                        <TableCell>
+                          <UsageCounts counts={[[p.studentCount, "student"]]} />
+                        </TableCell>
                         <TableCell className="pr-4">
                           <RowActions name={p.name} editTitle="Edit program" deletePath={`/api/programs/${p.id}`}>
                             {(close) => <ProgramForm departments={departments.data ?? []} initial={p} onDone={close} />}
@@ -133,6 +141,20 @@ export function OrganizationView() {
         </Section>
       </div>
     </>
+  );
+}
+
+/**
+ * What still uses a department or program, e.g. "3 teachers · 1 course". A record
+ * can only be deleted once nothing uses it, so this shows what to move first.
+ */
+function UsageCounts({ counts }: { counts: [number, string][] }) {
+  const used = counts.filter(([n]) => n > 0);
+  if (used.length === 0) return <span className="text-sm text-muted-foreground">Not used</span>;
+  return (
+    <span className="text-sm">
+      {used.map(([n, noun]) => `${n} ${noun}${n === 1 ? "" : "s"}`).join(" · ")}
+    </span>
   );
 }
 

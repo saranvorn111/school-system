@@ -15,6 +15,13 @@
       "when": 1790826794196,
       "tag": "0001_brief_serpent_society",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1793633878860,
+      "tag": "0002_melted_alex_power",
+      "breakpoints": true
     }
   ]
 }

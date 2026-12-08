@@ -21,7 +21,7 @@ The admin login comes from `.env` (`SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`). 
 | `bun run db:generate` | Create a migration after editing `db/schema.ts` |
 | `bun run db:migrate` | Apply migrations |
 | `bun run db:studio` | Browse the database |
-| `bun test` | Unit tests (grading, schedule clashes, permission matrix, hashing, translations, ID numbering) |
+| `bun test` | Unit tests (grading, schedule clashes, permission matrix, hashing, translations, ID numbering, reset and profile forms) |
 | `bun run typecheck` / `bun run lint` | Static checks |
 
 ## How the code is organized
@@ -69,10 +69,13 @@ Never rely on the UI hiding a button: every service calls `authorize()` / `autho
 | Method | Path | Who |
 | --- | --- | --- |
 | POST | `/api/auth/login` · `/api/auth/logout` · `/api/auth/logout-all` | everyone |
+| POST | `/api/auth/forgot-password` · `/api/auth/reset-password` | everyone (see "Forgot password" below) |
+| POST | `/api/preferences` | everyone (language, sidebar) |
 | GET | `/api/auth/me` · `/api/auth/sessions` | logged in |
 | POST / DELETE | `/api/auth/password` · `/api/auth/sessions/:id` | logged in |
 | GET, POST | `/api/users` | admin |
 | GET, PATCH | `/api/users/:id` | admin |
+| PATCH | `/api/users/:id/profile` | admin (teacher department/title/phone, student program/status/details) |
 | PUT / POST / POST | `/api/users/:id/status` · `/reset-password` · `/unlock` | admin |
 | GET, POST | `/api/departments` · `/api/programs` · `/api/academic-years` · `/api/courses` | admin |
 | GET, POST | `/api/terms` · PUT `/api/terms/:id/current` | list: everyone, change: admin |
@@ -95,5 +98,11 @@ Never rely on the UI hiding a button: every service calls `authorize()` / `autho
 Notifications are created when grades are submitted, sent back, approved or published, when a student is enrolled, dropped or marked absent/late, and when a teacher is assigned. The navbar bell checks for new ones every 30 seconds.
 
 The interface language (English / Khmer) is chosen in the navbar; all text is in `messages/en.json` and `messages/km.json` (loaded by `lib/i18n/dictionaries.ts`).
+
+**Cookies.** Every cookie is set by the server and is `httpOnly`, so page JavaScript (and any injected script) can't read or change it: `document.cookie` stays empty. They are the session (`sid`, named `__Host-sid` in production), the language (`locale`) and the sidebar state (`sidebar_state`). All names and flags live in `lib/cookies.ts`; the language and sidebar are saved through `POST /api/preferences`.
+
+**Forgot password.** The login page links to `/forgot-password`. The answer is the same whether the account exists or not. For an active account a one-time link (`/reset-password?token=…`) is emailed. It works for 30 minutes, only the newest one works, and only its SHA-256 hash is stored (`password_resets` table). Using it sets the new password, clears any lockout and the temporary-password flag, and signs the account out everywhere. Requests are limited to 5 per IP and 3 per account per 15 minutes. Email goes through the `SMTP_*` settings in `.env`; when `SMTP_HOST` is empty (development) the link is printed in the `bun run dev` terminal instead.
+
+**Departments and programs.** The organization page shows what uses each one ("2 programs · 1 teacher · 3 courses"). A department or program can only be deleted when nothing uses it, so first move its teachers or students with **Edit profile** on their user page (`PATCH /api/users/:id/profile`), and its programs and courses on their own pages.
 
 Grade workflow: `draft → submitted → approved → published` (reject returns to `draft` with a note). An admin can also reopen published grades for correction (`POST /api/sections/:id/grades/reopen` with a note), which hides them from students until they are published again. Students only ever see published grades.

@@ -126,3 +126,36 @@ describe("automatic login IDs", () => {
     expect(nextLoginId("STUDENT", 2026, ["S2026999"])).toBe("S20261000");
   });
 });
+
+describe("password reset and profile forms", () => {
+  test("a reset needs a token and two matching, strong passwords", async () => {
+    const { resetPasswordSchema } = await import("@/lib/validation/auth");
+    const token = "x".repeat(43);
+    expect(resetPasswordSchema.safeParse({ token, newPassword: "NewPass123", confirmPassword: "NewPass123" }).success).toBe(true);
+    expect(resetPasswordSchema.safeParse({ token, newPassword: "NewPass123", confirmPassword: "NewPass124" }).success).toBe(false);
+    expect(resetPasswordSchema.safeParse({ token, newPassword: "short1", confirmPassword: "short1" }).success).toBe(false);
+    expect(resetPasswordSchema.safeParse({ token: "", newPassword: "NewPass123", confirmPassword: "NewPass123" }).success).toBe(false);
+  });
+
+  test("an empty department or program means none, and the student status must be known", async () => {
+    const { updateProfileSchema } = await import("@/lib/validation/users");
+    const teacher = updateProfileSchema.parse({ kind: "teacher", departmentId: "", title: "", phone: "" });
+    expect(teacher).toEqual({ kind: "teacher", departmentId: undefined, title: undefined, phone: undefined });
+    expect(updateProfileSchema.parse({ kind: "teacher", departmentId: "3" })).toMatchObject({ departmentId: 3 });
+
+    const student = { kind: "student", programId: "", admissionYear: "2026", status: "active", gender: "", dateOfBirth: "", phone: "" };
+    expect(updateProfileSchema.parse(student)).toMatchObject({ programId: undefined, admissionYear: 2026 });
+    expect(updateProfileSchema.safeParse({ ...student, status: "expelled" }).success).toBe(false);
+  });
+});
+
+describe("pagination", () => {
+  test("shows the first, last and nearby pages with gaps", async () => {
+    const { pageList } = await import("@/components/pagination");
+    expect(pageList(1, 1)).toEqual([1]);
+    expect(pageList(1, 3)).toEqual([1, 2, 3]);
+    expect(pageList(6, 12)).toEqual([1, "…", 5, 6, 7, "…", 12]);
+    expect(pageList(1, 12)).toEqual([1, 2, "…", 12]);
+    expect(pageList(12, 12)).toEqual([1, "…", 11, 12]);
+  });
+});

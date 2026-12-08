@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>School System — User Guide</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm; }
+  :root {
+    --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --soft: #f8fafc;
+    --primary: #4f46e5; --primary-soft: #eef2ff;
+    --slate: #64748b; --amber: #d97706; --blue: #2563eb; --green: #059669; --red: #dc2626;
+  }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: var(--ink); font-size: 10.2pt; line-height: 1.5; background: #fff; }
+  h1, h2, h3, h4 { line-height: 1.25; margin: 0; }
+  h2 { font-size: 19pt; margin-bottom: 4mm; letter-spacing: -0.01em; }
+  h3 { font-size: 13pt; margin: 5mm 0 2mm; }
+  h4 { font-size: 11pt; margin: 4mm 0 1.5mm; }
+  p { margin: 0 0 2.5mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 5.5mm; }
+  li { margin-bottom: 1mm; }
+  code, .kbd { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9.5pt; background: var(--soft); border: 1px solid var(--line); border-radius: 4px; padding: 0 1.2mm; }
+  b, strong { font-weight: 600; }
+  .page { page-break-after: always; break-after: page; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  .eyebrow { color: var(--primary); font-size: 8.5pt; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 1.5mm; }
+  .lead { color: var(--muted); font-size: 11pt; margin-bottom: 6mm; }
+  .muted { color: var(--muted); }
+  .avoid { break-inside: avoid; page-break-inside: avoid; }
+
+  /* Cover */
+  .cover { height: 262mm; display: flex; flex-direction: column; justify-content: space-between; border-radius: 6mm; padding: 16mm 14mm; color: #fff;
+    background: linear-gradient(135deg, #4f46e5 0%, #6d28d9 60%, #7c3aed 100%); position: relative; overflow: hidden; }
+  .cover::before, .cover::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255,255,255,0.09); }
+  .cover::before { width: 130mm; height: 130mm; right: -40mm; top: -40mm; }
+  .cover::after { width: 90mm; height: 90mm; left: -30mm; bottom: -25mm; }
+  .brand { display: flex; align-items: center; gap: 4mm; font-weight: 600; font-size: 13pt; position: relative; }
+  .logo { width: 12mm; height: 12mm; border-radius: 3mm; background: rgba(255,255,255,0.18); display: flex; align-items: center; justify-content: center; font-size: 15pt; }
+  .cover h1 { font-size: 34pt; letter-spacing: -0.02em; margin-bottom: 4mm; position: relative; }
+  .cover .sub { font-size: 13pt; opacity: 0.9; max-width: 130mm; position: relative; }
+  .cover-roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; position: relative; }
+  .cover-roles div { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); border-radius: 3mm; padding: 4mm; font-size: 9.5pt; }
+  .cover-roles b { display: block; font-size: 11pt; margin-bottom: 1mm; }
+  .cover-foot { font-size: 9pt; opacity: 0.8; position: relative; }
+
+  /* Contents */
+  .toc { list-style: none; padding: 0; margin: 0; counter-reset: toc; }
+  .toc li { display: flex; align-items: baseline; gap: 3mm; padding: 2.6mm 0; border-bottom: 1px solid var(--line); margin: 0; }
+  .toc .n { width: 8mm; color: var(--primary); font-weight: 700; }
+  .toc .t { flex: 1; font-weight: 600; }
+  .toc .d { color: var(--muted); font-size: 9.5pt; }
+
+  /* Cards, callouts, tables */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+  .card { border: 1px solid var(--line); border-radius: 3mm; padding: 4mm; background: #fff; }
+  .card h4 { margin-top: 0; }
+  .note, .tip, .warn { border-radius: 3mm; padding: 3mm 4mm; margin: 3mm 0; font-size: 10pt; break-inside: avoid; }
+  .note { background: var(--primary-soft); border-left: 1.2mm solid var(--primary); }
+  .tip { background: #ecfdf5; border-left: 1.2mm solid var(--green); }
+  .warn { background: #fffbeb; border-left: 1.2mm solid var(--amber); }
+  .note b:first-child, .tip b:first-child, .warn b:first-child { margin-right: 1mm; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.8pt; break-inside: avoid; }
+  th { text-align: left; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
+  th, td { padding: 1.6mm 2.6mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .pill { display: inline-block; border-radius: 99px; padding: 0.2mm 2.4mm; font-size: 8.5pt; font-weight: 600; white-space: nowrap; }
+  .p-slate { background: #f1f5f9; color: #475569; } .p-amber { background: #fef3c7; color: #92400e; }
+  .p-blue { background: #dbeafe; color: #1e40af; } .p-green { background: #d1fae5; color: #065f46; }
+  .p-red { background: #fee2e2; color: #991b1b; } .p-indigo { background: var(--primary-soft); color: #3730a3; }
+
+  /* Numbered steps */
+  .steps { list-style: none; padding: 0; margin: 2mm 0 4mm; counter-reset: step; }
+  .steps > li { position: relative; padding-left: 10mm; margin-bottom: 2.2mm; counter-increment: step; break-inside: avoid; }
+  .steps > li::before { content: counter(step); position: absolute; left: 0; top: 0.2mm; width: 6.4mm; height: 6.4mm; border-radius: 50%;
+    background: var(--primary); color: #fff; font-size: 8.5pt; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .path { color: var(--primary); font-weight: 600; }
+
+  /* Flow diagrams */
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 4mm 0 5mm; break-inside: avoid; }
+  .flow .box { flex: 1; border: 1px solid var(--line); border-top: 1.2mm solid var(--c, var(--primary)); border-radius: 2.5mm; padding: 3mm; background: #fff; font-size: 9pt; }
+  .flow .box b { display: block; font-size: 10pt; margin-bottom: 0.8mm; color: var(--c, var(--ink)); }
+  .flow .box .who { display: inline-block; font-size: 7.5pt; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 1mm; }
+  .flow .arrow { width: 7mm; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 14pt; flex: 0 0 7mm; }
+  .vflow { margin: 4mm 0 5mm; break-inside: avoid; }
+  .vflow .row { display: flex; gap: 4mm; align-items: stretch; }
+  .vflow .num { flex: 0 0 9mm; display: flex; flex-direction: column; align-items: center; }
+  .vflow .num span { width: 9mm; height: 9mm; border-radius: 50%; background: var(--c, var(--primary)); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 10pt; }
+  .vflow .num i { flex: 1; width: 0.8mm; background: var(--line); margin: 1mm 0; }
+  .vflow .body { flex: 1; border: 1px solid var(--line); border-radius: 2.5mm; padding: 2.6mm 3.5mm; margin-bottom: 2.5mm; }
+  .vflow .body b { font-size: 10.5pt; }
+  .vflow .body .who { float: right; }
+  .loop { margin-top: -2mm; display: flex; justify-content: center; gap: 6mm; font-size: 9pt; color: var(--muted); }
+  .loop span { border: 1px dashed #cbd5e1; border-radius: 99px; padding: 1mm 3.5mm; background: #fff; }
+
+  .section-head { border-bottom: 2px solid var(--line); padding-bottom: 3mm; margin-bottom: 5mm; display: flex; justify-content: space-between; align-items: flex-end; }
+  .section-head .tag { font-size: 9pt; }
+  .footer-note { margin-top: 6mm; color: var(--muted); font-size: 9pt; border-top: 1px solid var(--line); padding-top: 3mm; }
+</style>
+</head>
+<body>
+
+<!-- ───────────── Cover ───────────── -->
+<section class="page">
+  <div class="cover">
+    <div class="brand"><div class="logo">🎓</div>School System</div>
+    <div>
+      <h1>User Guide</h1>
+      <p class="sub">How to use the University &amp; School Management System, step by step: from setting up the school year to students seeing their published grades.</p>
+    </div>
+    <div class="cover-roles">
+      <div><b>Administrators</b>Set up the school, create accounts, build classes, approve and publish grades.</div>
+      <div><b>Teachers</b>Take attendance, enter scores and submit them for approval.</div>
+      <div><b>Students</b>See their timetable, attendance and published grades with GPA.</div>
+    </div>
+    <div class="cover-foot">Version 1.0 · December 2026</div>
+  </div>
+</section>
+
+<!-- ───────────── Contents + big picture ───────────── -->
+<section class="page">
+  <div class="eyebrow">Contents</div>
+  <h2>What is in this guide</h2>
+  <ol class="toc">
+    <li><span class="n">1</span><span class="t">The big picture</span><span class="d">How the whole system flows</span></li>
+    <li><span class="n">2</span><span class="t">Signing in and your account</span><span class="d">Login, forgot password, language, sessions</span></li>
+    <li><span class="n">3</span><span class="t">Administrator: set up the school</span><span class="d">Departments, programs, years, terms, courses</span></li>
+    <li><span class="n">4</span><span class="t">Administrator: users</span><span class="d">Create, edit, reset, unlock, disable</span></li>
+    <li><span class="n">5</span><span class="t">Administrator: classes and enrollment</span><span class="d">Sections, timetable clashes, enrolling students</span></li>
+    <li><span class="n">6</span><span class="t">Teacher: attendance and grades</span><span class="d">Daily attendance, entering and submitting scores</span></li>
+    <li><span class="n">7</span><span class="t">Administrator: approving and publishing grades</span><span class="d">Approve, send back, publish, reopen</span></li>
+    <li><span class="n">8</span><span class="t">Student: timetable, attendance, grades</span><span class="d">What students see</span></li>
+    <li><span class="n">9</span><span class="t">Reports, audit log and notifications</span><span class="d">Keeping track of everything</span></li>
+    <li><span class="n">10</span><span class="t">Questions and problems</span><span class="d">Quick answers</span></li>
+  </ol>
+
+  <h3 style="margin-top:9mm">1 · The big picture</h3>
+  <p>Work in the system follows one path every term. The administrator prepares everything first; then teachers work in their classes; then grades go through review before students see them.</p>
+  <div class="flow">
+    <div class="box" style="--c:#4f46e5"><span class="who">Admin</span><b>Set up</b>Departments, programs, year, term, courses</div>
+    <div class="arrow">→</div>
+    <div class="box" style="--c:#4f46e5"><span class="who">Admin</span><b>Create users</b>Teachers and students get an ID and a temporary password</div>
+    <div class="arrow">→</div>
+    <div class="box" style="--c:#4f46e5"><span class="who">Admin</span><b>Build classes</b>Sections with teacher, day, time and room; enroll students</div>
+  </div>
+  <div class="flow">
+    <div class="box" style="--c:#d97706"><span class="who">Teacher</span><b>Teach</b>Take attendance each class day</div>
+    <div class="arrow">→</div>
+    <div class="box" style="--c:#d97706"><span class="who">Teacher</span><b>Grade</b>Enter scores, save, then submit</div>
+    <div class="arrow">→</div>
+    <div class="box" style="--c:#2563eb"><span class="who">Admin</span><b>Review</b>Approve, or send back with a note</div>
+    <div class="arrow">→</div>
+    <div class="box" style="--c:#059669"><span class="who">Admin → Student</span><b>Publish</b>Students see grade and GPA</div>
+  </div>
+  <div class="note"><b>Remember:</b> each person only sees their own portal. Admins see <span class="path">/admin</span>, teachers see <span class="path">/teacher</span> (only their own classes), students see <span class="path">/student</span> (only their own data). Menu items you have no permission for are hidden.</div>
+</section>
+
+<!-- ───────────── 2. Sign in ───────────── -->
+<section class="page">
+  <div class="section-head"><div><div class="eyebrow">Everyone</div><h2>2 · Signing in and your account</h2></div><span class="pill p-indigo tag">All roles</span></div>
+
+  <h3>Sign in</h3>
+  <ol class="steps">
+    <li>Open the website and click <b>Log in</b> (top right of the home page).</li>
+    <li>In <b>Email or ID</b> type your email, or your ID: students use their student ID (e.g. <code>S2026001</code>), teachers their employee ID (e.g. <code>T2026001</code>).</li>
+    <li>Type your password and click <b>Log in</b>. You arrive at your own dashboard.</li>
+    <li>If you were given a <b>temporary password</b>, a yellow banner asks you to change it. Click <b>Change it now</b>, enter the temporary password and your new one twice.</li>
+  </ol>
+  <div class="warn"><b>Locked out?</b> After 5 wrong passwords the account is locked for 15 minutes. Wait, or ask an administrator to unlock it (see section 4).</div>
+
+  <h3>Forgot your password</h3>
+  <div class="flow">
+    <div class="box"><b>1. Forgot password?</b>Click the link under the password field on the login page.</div>
+    <div class="arrow">→</div>
+    <div class="box"><b>2. Enter email or ID</b>Click <b>Send reset link</b>. You always see the same message, for privacy.</div>
+    <div class="arrow">→</div>
+    <div class="box"><b>3. Open the email</b>The link works once, for 30 minutes.</div>
+    <div class="arrow">→</div>
+    <div class="box" style="--c:#059669"><b>4. New password</b>Type it twice and save. You are signed out everywhere; log in again.</div>
+  </div>
+  <div class="note"><b>Note:</b> the email goes to the address saved on your account. Asking for a new link cancels the old one. The school must set up email sending (SMTP) for the message to arrive; if it does not, ask an administrator to reset your password instead.</div>
+
+  <h3>Passwords</h3>
+  <p>A password needs at least <b>8 characters</b>, with at least <b>one letter</b> and <b>one number</b>.</p>
+
+</section>
+
+<section class="page">
+  <div class="section-head"><div><div class="eyebrow">Everyone</div><h2>2 · Signing in and your account (continued)</h2></div><span class="pill p-indigo tag">All roles</span></div>
+  <h3 style="margin-top:0">The top bar</h3>
+  <div class="grid3">
+    <div class="card"><h4>🔔 Notifications</h4><p class="muted">New messages, e.g. "grades published", "you were enrolled", "marked absent". Checked every 30 seconds.</p></div>
+    <div class="card"><h4>🌐 Language</h4><p class="muted">Switch between English and Khmer (ខ្មែរ). Your choice is remembered.</p></div>
+    <div class="card"><h4>☀ Theme</h4><p class="muted">Switch between light and dark mode.</p></div>
+  </div>
+
+  <h3>My account</h3>
+  <p>Click your name at the top right, then <b>My account</b>. There you can:</p>
+  <ul>
+    <li><b>Change password</b>: other devices are signed out automatically.</li>
+    <li><b>See your sessions</b>: every device where you are logged in, and sign one out.</li>
+    <li><b>Log out of all devices</b>: use this if you forgot to log out on a shared computer.</li>
+  </ul>
+  <p>The sidebar can be collapsed to icons with the <b>☰</b> button at the top left; the system remembers your choice.</p>
+
+  <h3>Menu map: where to find things</h3>
+  <table>
+    <tr><th style="width:22%">Portal</th><th style="width:26%">Menu group</th><th>Pages</th></tr>
+    <tr><td rowspan="5"><span class="pill p-indigo">Admin</span></td><td>Overview</td><td>Dashboard</td></tr>
+    <tr><td>People</td><td>Users</td></tr>
+    <tr><td>Academic setup</td><td>Departments &amp; programs · Years &amp; terms · Courses</td></tr>
+    <tr><td>Classes &amp; grades</td><td>Sections &amp; enrollment · Grade approvals (with a count of classes waiting)</td></tr>
+    <tr><td>Reports &amp; logs</td><td>Reports · Audit log</td></tr>
+    <tr><td rowspan="2"><span class="pill p-amber">Teacher</span></td><td>Overview</td><td>Dashboard</td></tr>
+    <tr><td>Teaching</td><td>My classes → Students · Attendance · Grades</td></tr>
+    <tr><td rowspan="2"><span class="pill p-green">Student</span></td><td>Overview</td><td>Dashboard</td></tr>
+    <tr><td>My studies</td><td>Timetable · Attendance · Grades</td></tr>
+  </table>
+  <div class="tip"><b>Tip:</b> the page you are on is highlighted in the sidebar with a purple bar on the left.</div>
+</section>
+
+<!-- ───────────── 3. Admin setup ───────────── -->
+<section class="page">
+  <div class="section-head"><div><div class="eyebrow">Administrator</div><h2>3 · Set up the school</h2></div><span class="pill p-indigo tag">Do this first</span></div>
+  <p class="lead">Set these up once, in this order. Each later step needs the one before it.</p>
+
+  <div class="vflow">
+    <div class="row"><div class="num"><span>1</span><i></i></div><div class="body"><span class="pill p-slate who">Academic setup → Departments &amp; programs</span><b>Departments</b><br>Click <b>Add department</b>. Enter a code (e.g. <code>CS</code>) and a name (e.g. Computer Science).</div></div>
+    <div class="row"><div class="num"><span>2</span><i></i></div><div class="body"><span class="pill p-slate who">same page</span><b>Programs</b><br>Click <b>Add program</b>. Choose its department, a code (e.g. <code>BSCS</code>), name and degree level (associate, bachelor, master, doctorate).</div></div>
+    <div class="row"><div class="num"><span>3</span><i></i></div><div class="body"><span class="pill p-slate who">Academic setup → Years &amp; terms</span><b>Academic year</b><br>Click <b>Add year</b>, e.g. <code>2026-2027</code> with its start and end dates.</div></div>
+    <div class="row"><div class="num"><span>4</span><i></i></div><div class="body"><span class="pill p-slate who">same page</span><b>Terms</b><br>Click <b>Add term</b> (e.g. Semester 1) inside the year. Then click <b>Make current</b> on one term; it shows <span class="pill p-green">Current</span>. Dashboards, timetables and new classes use the current term.</div></div>
+    <div class="row"><div class="num"><span>5</span></div><div class="body"><span class="pill p-slate who">Academic setup → Courses</span><b>Courses</b><br>Click <b>Add course</b>: code (e.g. <code>MATH101</code>), title, credits and department.</div></div>
+  </div>
+
+  <h3>Editing and deleting setup data</h3>
+  <p>Every row has a <b>✎ edit</b> and a <b>🗑 delete</b> button. The <b>In use</b> column shows what still uses a department or program, for example <i>"2 programs · 1 teacher · 3 courses"</i>.</p>
+  <div class="warn"><b>Can't delete?</b> A record can only be deleted when nothing uses it (shown as <i>Not used</i>). First move the people or items to something else: teachers and students with <b>Edit profile</b> on their user page (section 4), programs and courses on their own pages. Then delete.</div>
+</section>
+
+<!-- ───────────── 4. Users ───────────── -->
+<section class="page">
+  <div class="section-head"><div><div class="eyebrow">Administrator</div><h2>4 · Users</h2></div><span class="pill p-indigo tag">People → Users</span></div>
+
+  <h3>Create a teacher or student</h3>
+  <ol class="steps">
+    <li>Go to <span class="path">People → Users</span> and click <b>New user</b>.</li>
+    <li>Choose <b>Student</b>, <b>Teacher</b> or <b>Admin</b> at the top.</li>
+    <li>Fill in full name and email. For a student also the <b>program</b> and <b>admission year</b>; for a teacher the <b>department</b> and title.</li>
+    <li>Leave the <b>ID empty</b>: the system creates it automatically (table below). Or type your own ID if you need one.</li>
+    <li>Click <b>Create account</b>. A green box shows the new ID and a <b>temporary password</b>.</li>
+    <li>Give the ID and temporary password to the person privately. They must change the password at first login.</li>
+  </ol>
+  <table>
+    <tr><th>Role</th><th>Automatic ID</th><th>Example</th></tr>
+    <tr><td>Student</td><td>S + admission year + number</td><td><code>S2026001</code>, <code>S2026002</code>… (restarts at 001 each year)</td></tr>
+    <tr><td>Teacher</td><td>T + current year + number</td><td><code>T2026001</code></td></tr>
+  </table>
+  <div class="warn"><b>Important:</b> the temporary password is shown <b>only once</b>. If it is lost, use <b>Reset password</b>.</div>
+
+  <h3>Find a user</h3>
+  <p>Search by name, email or ID, and filter by role. The list shows <b>15 users per page</b>; use the page numbers at the bottom. Click a name to open the user.</p>
+
+  <h3>On a user's page</h3>
+  <table>
+    <tr><th>Action</th><th>What it does</th></tr>
+    <tr><td><b>Save</b> (Account)</td><td>Change full name or email.</td></tr>
+    <tr><td><b>Edit profile</b></td><td>Teacher: department, title, phone. Student: program, admission year, status (active, suspended, graduated, withdrawn), gender, date of birth, phone.</td></tr>
+    <tr><td><b>Reset password</b></td><td>Creates a new temporary password and signs the user out on every device.</td></tr>
+    <tr><td><b>Unlock account</b></td><td>Shown only when locked after 5 wrong passwords.</td></tr>
+    <tr><td><b>Disable account</b></td><td>The person can no longer log in and is signed out. <b>Enable account</b> undoes it. You can't disable yourself.</td></tr>
+  </table>
+  <p>The page also shows the user's <b>login history</b> and <b>account changes</b>.</p>
+</section>
+
+<!-- ───────────── 5. Classes ───────────── -->
+<section class="page">
+  <div class="section-head"><div><div class="eyebrow">Administrator</div><h2>5 · Classes and enrollment</h2></div><span class="pill p-indigo tag">Classes &amp; grades → Sections &amp; enrollment</span></div>
+  <p class="lead">A <b>section</b> is one class of a course in a term, e.g. MATH101 section A on Tuesday 13:00–15:00 in room B201.</p>
+
+  <h3>Create a section</h3>
+  <ol class="steps">
+    <li>Go to <span class="path">Classes &amp; grades → Sections &amp; enrollment</span> and pick the term.</li>
+    <li>Click <b>New section</b> and choose the <b>course</b>.</li>
+    <li>Enter a section code (e.g. <code>A</code>), the <b>day</b>, <b>start</b> and <b>end time</b> (HH:MM), the <b>room</b> and the <b>capacity</b> (maximum students).</li>
+    <li>Choose the <b>teacher</b> (you can also assign or change the teacher later). The teacher gets a notification.</li>
+    <li>Save. The system refuses the section if the <b>teacher</b> or the <b>room</b> is already busy at that time, and tells you which class clashes.</li>
+  </ol>
+
+  <h3>Enroll students</h3>
+  <ol class="steps">
+    <li>Open the section from the list.</li>
+    <li>Click <b>Enroll student</b>, choose the student and confirm. Repeat for each student.</li>
+    <li>The system checks that the section is not full and that the student has no other class at the same time. Enrollment closes once the teacher has submitted grades.</li>
+    <li>To remove a student, click the drop button next to their name and confirm <b>Drop</b>. The student is notified either way.</li>
+  </ol>
+
+  <div class="flow">
+    <div class="box"><b>Course</b>MATH101 Calculus I</div>
+    <div class="arrow">→</div>
+    <div class="box"><b>Section</b>A · Tue 13:00–15:00 · B201 · capacity 40</div>
+    <div class="arrow">→</div>
+    <div class="box"><b>Teacher</b>assigned, notified</div>
+    <div class="arrow">→</div>
+    <div class="box" style="--c:#059669"><b>Students</b>enrolled; class appears in their timetable</div>
+  </div>
+  <div class="tip"><b>Tip:</b> once students are enrolled, the class shows up automatically in each student's <b>Timetable</b> and in the teacher's <b>My classes</b>.</div>
+</section>
+
+<!-- ───────────── 6. Teacher ───────────── -->
+<section class="page">
+  <div class="section-head"><div><div class="eyebrow">Teacher</div><h2>6 · Attendance and grades</h2></div><span class="pill p-amber tag">My classes</span></div>
+  <p>Your dashboard shows today's classes and what needs attention. Open <span class="path">My classes</span> and click a class. Each class has three tabs: <b>Students</b>, <b>Attendance</b> and <b>Grades</b>.</p>
+
+  <h3>Take attendance</h3>
+  <ol class="steps">
+    <li>Open the <b>Attendance</b> tab. Pick the date (today is chosen for you).</li>
+    <li>For each student choose a status, and add a note if needed (e.g. "doctor's letter").</li>
+    <li>Click <b>Mark the rest present</b> to fill everyone you have not marked.</li>
+    <li>Click <b>Save attendance</b>. Students marked absent or late are notified.</li>
+  </ol>
+  <table>
+    <tr><th>Status</th><th>Meaning</th></tr>
+    <tr><td><span class="pill p-green">Present</span></td><td>In class.</td></tr>
+    <tr><td><span class="pill p-amber">Late</span></td><td>Arrived late.</td></tr>
+    <tr><td><span class="pill p-red">Absent</span></td><td>Not in class.</td></tr>
+    <tr><td><span class="pill p-slate">Excused</span></td><td>Absent with permission.</td></tr>
+  </table>
+  <p>You can open an earlier date to correct it. Students with attendance below <b>80%</b> appear as "at risk" in the admin reports.</p>
+
+  <h3>Enter and submit grades</h3>
+  <ol class="steps">
+    <li>Open the <b>Grades</b> tab. Type a <b>score from 0 to 100</b> for each student; the letter grade appears automatically.</li>
+    <li>Click <b>Save scores</b>. You can come back and change them as often as you like while the status is <span class="pill p-slate">Draft</span>.</li>
+    <li>When every student has a score, click <b>Submit grades</b> and confirm.</li>
+    <li>The scores are now <b>locked</b> and waiting for an administrator. You get a notification when they are approved, published or sent back.</li>
+    <li>If they are <b>sent back</b>, a note explains what to fix. The status is Draft again: correct, save and submit again.</li>
+  </ol>
+  <table>
+    <tr><th>Score</th><th>85–100</th><th>80–84</th><th>70–79</th><th>65–69</th><th>50–64</th><th>45–49</th><th>40–44</th><th>0–39</th></tr>
+    <tr><td><b>Letter</b></td><td>A</td><td>B+</td><td>B</td><td>C+</td><td>C</td><td>D</td><td>E</td><td>F</td></tr>
+    <tr><td><b>Points</b></td><td>4.0</td><td>3.5</td><td>3.0</td><td>2.5</td><td>2.0</td><td>1.5</td><td>1.0</td><td>0.0</td></tr>
+  </table>
+</section>
+
+<!-- ───────────── 7. Approval ───────────── -->
+<section class="page">
+  <div class="section-head"><div><div class="eyebrow">Administrator</div><h2>7 · Approving and publishing grades</h2></div><span class="pill p-indigo tag">Classes &amp; grades → Grade approvals</span></div>
+  <p class="lead">Students never see a grade until an administrator publishes it. Every step is recorded in the audit log.</p>
+
+  <div class="flow">
+    <div class="box" style="--c:#64748b"><span class="who">Teacher</span><b>Draft</b>Enters and saves scores.<br><span class="pill p-slate" style="margin-top:1.5mm">Hidden from students</span></div>
+    <div class="arrow">→</div>
+    <div class="box" style="--c:#d97706"><span class="who">Teacher</span><b>Submitted</b>Scores locked, waiting for review.<br><span class="pill p-slate" style="margin-top:1.5mm">Hidden from students</span></div>
+    <div class="arrow">→</div>
+    <div class="box" style="--c:#2563eb"><span class="who">Admin</span><b>Approved</b>Checked and accepted.<br><span class="pill p-slate" style="margin-top:1.5mm">Hidden from students</span></div>
+    <div class="arrow">→</div>
+    <div class="box" style="--c:#059669"><span class="who">Admin</span><b>Published</b>Students see grade and GPA.<br><span class="pill p-green" style="margin-top:1.5mm">Visible to students</span></div>
+  </div>
+  <div class="loop"><span>↺ <b>Send back</b> (with a note): Submitted or Approved → Draft</span><span>↺ <b>Reopen</b> (with a reason): Published → Draft</span></div>
+
+  <h3>Steps</h3>
+  <ol class="steps">
+    <li>Open <span class="path">Grade approvals</span>. The amber number next to it in the sidebar tells you how many classes are waiting.</li>
+    <li>Click a class to see every student's score and letter grade.</li>
+    <li>If everything is correct, click <b>Approve</b>.</li>
+    <li>If something is wrong, write a note and click <b>Send back</b>. The teacher is notified and can edit again.</li>
+    <li>When approved, click <b>Publish</b>. Students are notified and can see their grade; their GPA updates.</li>
+  </ol>
+
+  <h3>Fixing a grade after it was published</h3>
+  <ol class="steps">
+    <li>Open the class (status <span class="pill p-green">Published</span>).</li>
+    <li>Under <b>Reopen for correction</b>, type the reason, click <b>Reopen grades</b> and confirm.</li>
+    <li>The grades go back to Draft and are <b>hidden from students</b> again. The teacher is notified with your reason.</li>
+    <li>The teacher corrects and submits; you approve and publish as usual.</li>
+  </ol>
+</section>
+
+<!-- ───────────── 8. Student ───────────── -->
+<section class="page">
+  <div class="section-head"><div><div class="eyebrow">Student</div><h2>8 · Timetable, attendance and grades</h2></div><span class="pill p-green tag">My studies</span></div>
+
+  <div class="grid2">
+    <div class="card avoid">
+      <h4>🏠 Dashboard</h4>
+      <p class="muted">Today's classes, your attendance rate, your GPA and recent notifications at a glance.</p>
+    </div>
+    <div class="card avoid">
+      <h4>📅 Timetable</h4>
+      <p class="muted">Summary cards (courses, credits, hours per week, <b>next class</b>), a weekly calendar with each course in its own colour, today highlighted and a red line at the current time, and a list of your courses with teacher and credits. On a phone it shows a day-by-day list.</p>
+    </div>
+    <div class="card avoid">
+      <h4>✅ Attendance</h4>
+      <p class="muted">Your attendance rate for each course and your recent records (present, late, absent, excused) with the teacher's note.</p>
+    </div>
+    <div class="card avoid">
+      <h4>🎓 Grades</h4>
+      <p class="muted">Your published grades by term: score, letter and grade points, the GPA for each term and your overall <b>CGPA</b>.</p>
+    </div>
+  </div>
+
+  <h3>How GPA is calculated</h3>
+  <p>Each course's grade points are multiplied by its credits, added up, and divided by the total credits.</p>
+  <table>
+    <tr><th>Course</th><th>Credits</th><th>Grade</th><th>Points</th><th>Credits × points</th></tr>
+    <tr><td>MATH101</td><td>4</td><td>A</td><td>4.0</td><td>16.0</td></tr>
+    <tr><td>CS101</td><td>3</td><td>B+</td><td>3.5</td><td>10.5</td></tr>
+    <tr><td colspan="4"><b>GPA</b> = 26.5 ÷ 7 credits</td><td><b>3.79</b></td></tr>
+  </table>
+  <div class="note"><b>Why don't I see my grade?</b> Grades appear only after the administrator <b>publishes</b> them. If a grade disappears, it was reopened for a correction and will come back when it is published again. You get a notification each time.</div>
+</section>
+
+<!-- ───────────── 9. Reports ───────────── -->
+<section class="page">
+  <div class="section-head"><div><div class="eyebrow">Administrator</div><h2>9 · Reports, audit log and notifications</h2></div><span class="pill p-indigo tag">Reports &amp; logs</span></div>
+
+  <h3>Reports</h3>
+  <p>Open <span class="path">Reports &amp; logs → Reports</span> and choose a term. You see, for each class, the number of students, attendance rate and grade status, plus the list of <b>at-risk students</b> (attendance below 80%).</p>
+  <p>Click <b>Export CSV</b> to download the class list or the at-risk list and open it in Excel.</p>
+
+  <h3>Audit log</h3>
+  <p>Every important action is recorded: who did it, when, from which IP address, and what changed (before and after). Examples: user created, password reset, account locked, grade approved, grade reopened. Search with the filter box.</p>
+
+  <h3>Notifications sent automatically</h3>
+  <table>
+    <tr><th>When</th><th>Who is notified</th></tr>
+    <tr><td>Teacher assigned to a class</td><td>The teacher</td></tr>
+    <tr><td>Student enrolled in or dropped from a class</td><td>The student</td></tr>
+    <tr><td>Student marked absent or late</td><td>The student</td></tr>
+    <tr><td>Grades submitted</td><td>Administrators</td></tr>
+    <tr><td>Grades sent back, approved or reopened</td><td>The teacher</td></tr>
+    <tr><td>Grades published or reopened</td><td>The students of the class</td></tr>
+  </table>
+
+  <h3>One term at a glance</h3>
+  <table>
+    <tr><th>When</th><th>Admin</th><th>Teacher</th><th>Student</th></tr>
+    <tr><td>Before the term</td><td>Year, term (set current), courses, users, sections, enrollment</td><td>Change temporary password, check My classes</td><td>Change temporary password, check timetable</td></tr>
+    <tr><td>During the term</td><td>Check reports and at-risk students</td><td>Take attendance every class</td><td>Follow attendance and notifications</td></tr>
+    <tr><td>End of term</td><td>Approve or send back, then publish</td><td>Enter scores, save, submit</td><td>See grades and GPA</td></tr>
+  </table>
+</section>
+
+<!-- ───────────── 10. FAQ ───────────── -->
+<section class="page">
+  <div class="section-head"><div><div class="eyebrow">Help</div><h2>10 · Questions and problems</h2></div><span class="pill p-indigo tag">Quick answers</span></div>
+  <table>
+    <tr><th style="width:38%">Problem</th><th>What to do</th></tr>
+    <tr><td>"This account is temporarily locked"</td><td>Too many wrong passwords. Wait 15 minutes, or an admin opens the user and clicks <b>Unlock account</b>.</td></tr>
+    <tr><td>"This account is not active"</td><td>The account was disabled. An admin can click <b>Enable account</b>.</td></tr>
+    <tr><td>The reset email never arrives</td><td>Check the spam folder and that the email on the account is correct. If email sending is not set up, an admin uses <b>Reset password</b> and gives you a temporary password.</td></tr>
+    <tr><td>"This reset link is invalid or has expired"</td><td>Links work once, for 30 minutes, and only the newest one works. Request a new link.</td></tr>
+    <tr><td>I can't delete a department or program</td><td>Something still uses it (see the <b>In use</b> column). Move those teachers, students, programs or courses first.</td></tr>
+    <tr><td>Section won't save: clash</td><td>The teacher or room is busy at that time. Change the time, room or teacher.</td></tr>
+    <tr><td>Can't enroll a student</td><td>The section is full, or the student has another class at the same time.</td></tr>
+    <tr><td>Teacher can't edit scores</td><td>They are submitted, approved or published. An admin must send them back or reopen them.</td></tr>
+    <tr><td>Student sees no grade</td><td>The grades are not published yet.</td></tr>
+    <tr><td>Teacher or student sees no classes</td><td>Check that the right term is marked <b>Current</b>, that the teacher is assigned, and that the student is enrolled.</td></tr>
+    <tr><td>A menu item is missing</td><td>Your role doesn't have permission for it. Ask an administrator.</td></tr>
+  </table>
+
+  <h3>Good habits</h3>
+  <ul>
+    <li>Never share your password. Administrators can reset it; they never need to know it.</li>
+    <li>Log out on shared computers, or use <b>Log out of all devices</b> in My account.</li>
+    <li>Teachers: save attendance on the day of the class.</li>
+    <li>Admins: write a clear note when sending grades back, so the teacher knows what to fix.</li>
+  </ul>
+  <p class="footer-note">School System · User Guide · Questions about your account: contact your school administrator.</p>
+</section>
+
+</body>
+</html>

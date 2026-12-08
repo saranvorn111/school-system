@@ -4,22 +4,26 @@ import Link from "next/link";
 import {
   ArrowRightIcon,
   ArrowUpIcon,
+  BadgeCheckIcon,
   BarChart3Icon,
   BuildingIcon,
   CalendarCheckIcon,
   CalendarDaysIcon,
   CheckIcon,
   ChevronDownIcon,
-  ClipboardCheckIcon,
   CodeIcon,
   EyeIcon,
+  EyeOffIcon,
   GraduationCapIcon,
   KeyRoundIcon,
   LanguagesIcon,
   LockIcon,
   LogInIcon,
+  MegaphoneIcon,
+  PencilLineIcon,
   PresentationIcon,
   ScrollTextIcon,
+  SendIcon,
   ShieldCheckIcon,
   SparklesIcon,
   UserPlusIcon,
@@ -134,7 +138,29 @@ const FOOTER_PORTALS: { href: string; label: TranslationKey; icon: LucideIcon }[
   { href: "/student", label: "portal.student", icon: GraduationCapIcon },
 ];
 
-const STEPS = ["step1", "step2", "step3", "step4"] as const;
+// Grade workflow steps, coloured like the status badges inside the app.
+const STEPS = [
+  {
+    key: "step1",
+    icon: PencilLineIcon,
+    tone: { hex: "#94a3b8", circle: "border-slate-400 text-slate-500 group-hover:bg-slate-500", bar: "bg-slate-400", text: "text-slate-700 dark:text-slate-300" },
+  },
+  {
+    key: "step2",
+    icon: SendIcon,
+    tone: { hex: "#f59e0b", circle: "border-amber-400 text-amber-500 group-hover:bg-amber-500", bar: "bg-amber-400", text: "text-amber-700 dark:text-amber-400" },
+  },
+  {
+    key: "step3",
+    icon: BadgeCheckIcon,
+    tone: { hex: "#3b82f6", circle: "border-blue-500 text-blue-500 group-hover:bg-blue-500", bar: "bg-blue-500", text: "text-blue-700 dark:text-blue-400" },
+  },
+  {
+    key: "step4",
+    icon: MegaphoneIcon,
+    tone: { hex: "#10b981", circle: "border-emerald-500 text-emerald-500 group-hover:bg-emerald-500", bar: "bg-emerald-500", text: "text-emerald-700 dark:text-emerald-400" },
+  },
+] as const;
 const ITEMS = ["item1", "item2", "item3", "item4"] as const;
 
 function SectionHeading({
@@ -567,32 +593,51 @@ export default async function LandingPage() {
               title={t("landing.workflow.title")}
               subtitle={t("landing.workflow.subtitle")}
             />
-            <ol className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {STEPS.map((step, i) => (
-                <li
-                  key={step}
-                  className="group hover-lift relative rounded-2xl border bg-card p-6 shadow-xs"
-                >
-                  <span className="flex size-9 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground ring-0 ring-primary/20 transition-all duration-300 group-hover:scale-110 group-hover:ring-8">
-                    {i + 1}
-                  </span>
-                  <h3 className="mt-4 flex items-center gap-2 text-lg font-semibold">
-                    {t(`landing.workflow.${step}.title`)}
-                    {i === STEPS.length - 1 && (
-                      <ClipboardCheckIcon className="size-4 text-emerald-600 dark:text-emerald-400" />
+            <ol className="relative mx-auto mt-16 grid max-w-6xl gap-8 lg:grid-cols-4 lg:gap-6">
+              {/* The line joining the steps: across on wide screens, down the left on phones */}
+              <div
+                aria-hidden
+                className="absolute top-8 right-[12.5%] left-[12.5%] hidden h-1 rounded-full opacity-70 lg:block"
+                style={{ background: "linear-gradient(90deg, #94a3b8, #f59e0b, #3b82f6, #10b981)" }}
+              />
+              {STEPS.map(({ key, icon: Icon, tone }, i) => {
+                const published = i === STEPS.length - 1;
+                return (
+                  <li key={key} className="group relative flex gap-5 lg:flex-col lg:items-center lg:gap-6 lg:text-center">
+                    {!published && (
+                      // Phones: a short line from this step's icon down to the next one.
+                      <div
+                        aria-hidden
+                        className="absolute top-16 -bottom-8 left-[30px] w-1 opacity-70 lg:hidden"
+                        style={{ background: `linear-gradient(180deg, ${tone.hex}, ${STEPS[i + 1].tone.hex})` }}
+                      />
                     )}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {t(`landing.workflow.${step}.text`)}
-                  </p>
-                  {i < STEPS.length - 1 && (
-                    <ArrowRightIcon
-                      className="absolute top-8 -right-4 z-10 hidden size-5 text-muted-foreground/50 lg:block"
-                      aria-hidden
-                    />
-                  )}
-                </li>
-              ))}
+                    <div
+                      className={`relative z-10 flex size-16 shrink-0 items-center justify-center rounded-2xl border-2 bg-card shadow-sm transition-all duration-300 group-hover:-translate-y-1 group-hover:scale-110 group-hover:text-white group-hover:shadow-lg ${tone.circle}`}
+                    >
+                      <Icon className="size-7" />
+                      <span className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full bg-foreground text-xs font-semibold text-background">
+                        {i + 1}
+                      </span>
+                    </div>
+                    <div className="hover-lift relative flex-1 overflow-hidden rounded-2xl border bg-card p-5 shadow-xs lg:w-full">
+                      <div aria-hidden className={`absolute inset-x-0 top-0 h-1 ${tone.bar}`} />
+                      <h3 className={`text-lg font-semibold ${tone.text}`}>{t(`landing.workflow.${key}.title`)}</h3>
+                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t(`landing.workflow.${key}.text`)}</p>
+                      <span
+                        className={`mt-4 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
+                          published
+                            ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                            : "bg-muted text-muted-foreground"
+                        }`}
+                      >
+                        {published ? <EyeIcon className="size-3.5" /> : <EyeOffIcon className="size-3.5" />}
+                        {t(published ? "landing.workflow.visible" : "landing.workflow.hidden")}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
             </ol>
           </div>
         </section>

@@ -2,9 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
-import { LOCALE_COOKIE, translate, type Locale, type TranslationKey } from "@/lib/i18n/dictionaries";
+import { api } from "@/lib/api/client";
+import { translate, type Locale, type TranslationKey } from "@/lib/i18n/dictionaries";
 
-type I18n = { locale: Locale; setLocale: (locale: Locale) => void; t: (key: TranslationKey) => string };
+type I18n = { locale: Locale; setLocale: (locale: Locale) => Promise<void>; t: (key: TranslationKey) => string };
 
 const I18nContext = createContext<I18n | null>(null);
 
@@ -17,10 +18,12 @@ export function I18nProvider({ initialLocale, children }: { initialLocale: Local
   const router = useRouter();
 
   const setLocale = useCallback(
-    (next: Locale) => {
-      document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+    async (next: Locale) => {
+      // Switch the text immediately, then let the server save the choice as an
+      // httpOnly cookie (page JavaScript can't write that cookie itself).
       document.documentElement.lang = next;
       setLocaleState(next);
+      await api("/api/preferences", { method: "POST", body: { locale: next } }).catch(() => {});
       router.refresh(); // re-render server components (e.g. the login page) in the new language
     },
     [router],

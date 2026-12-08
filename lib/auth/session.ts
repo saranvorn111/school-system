@@ -4,9 +4,9 @@ import { and, eq, gt, isNull, ne } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { db } from "@/db";
 import { sessions } from "@/db/schema";
+import { baseCookieOptions, SESSION_COOKIE } from "@/lib/cookies";
 import { getClientInfo } from "@/lib/request";
 
-export const SESSION_COOKIE = "sid";
 const SESSION_DAYS = 7;
 const TOUCH_INTERVAL_MS = 5 * 60 * 1000;
 
@@ -27,13 +27,8 @@ export async function createSession(userId: number) {
     expiresAt,
   });
 
-  (await cookies()).set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    expires: expiresAt,
-  });
+  // httpOnly: page JavaScript can never read the token. See lib/cookies.ts for the other flags.
+  (await cookies()).set(SESSION_COOKIE, token, { ...baseCookieOptions, expires: expiresAt });
 }
 
 /** Looks up the session from the cookie. Returns null if missing, expired or revoked. */

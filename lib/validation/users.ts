@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { genders } from "@/lib/constants";
+import { genders, studentStatuses } from "@/lib/constants";
 import { optionalId, optionalText } from "./common";
 
 const base = {
@@ -48,3 +48,23 @@ export const userListQuery = z.object({
   role: z.enum(["ADMIN", "TEACHER", "STUDENT"]).optional().catch(undefined),
   page: z.coerce.number().int().min(1).catch(1),
 });
+
+/** Teacher or student details, edited on the user page. Empty fields are cleared. */
+export const updateProfileSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("teacher"),
+    departmentId: optionalId,
+    title: optionalText(64),
+    phone: optionalText(32),
+  }),
+  z.object({
+    kind: z.literal("student"),
+    programId: optionalId,
+    admissionYear: z.coerce.number().int().min(1990, "Enter a valid year.").max(2100, "Enter a valid year."),
+    status: z.enum(studentStatuses),
+    gender: z.preprocess((v) => (v === "" ? undefined : v), z.enum(genders).optional()),
+    dateOfBirth: z.preprocess((v) => (v === "" ? undefined : v), z.iso.date("Use a valid date.").optional()),
+    phone: optionalText(32),
+  }),
+]);
+export type UpdateProfileInput = z.input<typeof updateProfileSchema>;
